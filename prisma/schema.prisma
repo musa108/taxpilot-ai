@@ -1,0 +1,82 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id              String           @id @default(uuid())
+  name            String
+  email           String           @unique
+  password        String
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  businessProfile BusinessProfile?
+  memories        Memory[]
+  documents       Document[]
+  workflows       Workflow[]
+  auditLogs       AuditLog[]
+}
+
+model BusinessProfile {
+  id                 String   @id @default(uuid())
+  userId             String   @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessType       String   // e.g. Restaurant, Bakery, IT Services, Individual
+  industry           String   // e.g. Food & Beverage, Technology, Retail
+  state              String   // e.g. Lagos, Kano, Abuja
+  registrationNumber String?  // e.g. CAC RC Number or TIN
+  taxOffice          String?  // e.g. LIRS Ikeja, FIRS Abuja
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model Memory {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key             String   // e.g. "businessType", "state", "filingPreference"
+  value           String   // stored context
+  importanceScore Int      @default(3) // 1-5 importance ranking
+  lastAccessed    DateTime @default(now())
+  createdAt       DateTime @default(now())
+
+  @@unique([userId, key])
+}
+
+model Document {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fileName        String
+  fileUrl         String
+  documentType    String   // e.g. Tax Notice, Compliance Audit, LIRS Assessment
+  fileContentText String   // Mock/extracted text of the notice
+  status          String   @default("Analyzed") // Uploaded, Analyzed, Archived
+  uploadedAt      DateTime @default(now())
+}
+
+model Workflow {
+  id               String   @id @default(uuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status           String   // e.g. PENDING_APPROVAL, COMPLETED, ACTIVE
+  actionType       String   // e.g. NOTICE_RESPONSE, TAX_CALCULATION
+  stepIndex        Int      @default(0)
+  approvalRequired Boolean  @default(true)
+  data             String   // JSON string of draft, analysis results, or letters
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action    String   // e.g. "APPROVE_RESPONSE_DRAFT", "UPLOAD_TAX_NOTICE", "AI_MEMORY_UPDATED"
+  details   String
+  timestamp DateTime @default(now())
+}

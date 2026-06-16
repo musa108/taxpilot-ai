@@ -30,8 +30,20 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# env files — exclude real secrets but commit the example template
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+# DO NOT ignore .env.example — judges need it to set up the project
+
+# SQLite database files — do not commit dev data
+*.db
+*.db-journal
+
+# uploaded files (local fallback storage)
+/public/uploads/
 
 # vercel
 .vercel
